@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
   <title th:replace="${title}">Cổng Hội Viên ACE Elite - ACE Hotel</title>
   <link rel="icon" type="image/png" th:href="@{/images/favicon.png}">
 
@@ -914,6 +916,7 @@
 
     <!-- Main Workspace Content Area -->
     <main style="flex: 1 0 auto;">
+      <aside id="activeRoomHold" class="ace-hold-card" hidden aria-label="Phòng đang giữ"></aside>
       <div th:replace="${content}"></div>
     </main>
 
@@ -1122,5 +1125,7 @@
   <script th:src="@{/js/ace-notifications.js}"></script>
   <script th:src="@{/js/qr-generator.js}"></script>
   <script th:src="@{/js/ace-datepicker.js}"></script>
+  <script th:src="@{/js/ace-timepicker.js}"></script>
+  <script th:src="@{/js/ace-room-hold.js}"></script>
 </body>
 </html>

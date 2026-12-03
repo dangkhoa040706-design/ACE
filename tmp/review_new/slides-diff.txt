@@ -1,0 +1,31 @@
+--- 
+
++++ 
+
+@@ -20,7 +20,7 @@
+
+ Event Table 6 cột
+ Dẫn xuất 3 Actors & 7 UC
+-Discoverry &   Analysis
++Discovery &   Analysis
+ 7 BR · 18 FR · 9 NFR
+-Ưutiên hóaMoSCoW
++Ưutiên hóa MoSCoW
+ Use Case & Đặc tả 2 cột
+ Activity & State kép
+@@ -106,5 +106,5 @@
+
+ 
+ === ppt/slides/slide9.xml ===
+-Đặc Biểu đồ Use Case Tổng Quát
++Biểu đồ Use Case Tổng Quát
+ 2.Discovery
+ 1
+@@ -124,5 +124,5 @@
+
+ === ppt/slides/slide11.xml ===
+ Phân tích cấu trúc & Kiến trúc 
+-State Machine Diagram
++Class Diagram
+ 3.Design
+ 1

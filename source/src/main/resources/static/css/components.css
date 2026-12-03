@@ -2,6 +2,26 @@
    ACE HOTEL DESIGN SYSTEM - COMPONENTS (components.css)
    ========================================================================= */
 
+.ace-hold-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; padding: 28px; border: 1px solid var(--primary-border); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: 0 28px 90px rgba(0,0,0,.45); font-family: 'Inter', sans-serif; }
+.ace-hold-dialog::backdrop { background: rgba(3,7,14,.72); backdrop-filter: blur(6px); }
+.ace-release-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.ace-release-icon { display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid var(--primary-border); border-radius: 15px; background: var(--primary-soft); color: var(--primary-text); }
+.ace-release-close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; color: var(--text-secondary); background: transparent; font-size: 25px; cursor: pointer; }
+.ace-release-close:hover { background: var(--surface-hover); color: var(--text); }
+.ace-release-eyebrow { color: var(--primary-text); font-size: .65rem; font-weight: 700; letter-spacing: .12em; }
+.ace-hold-dialog h2 { margin: 9px 0 12px; font-size: 1.5rem; font-weight: 750; letter-spacing: -.035em; color: var(--text); }
+.ace-hold-dialog p { line-height: 1.7; font-size: .86rem; color: var(--text-secondary); margin: 0; }
+.ace-release-room { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px; margin: 22px 0 14px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-elevated); }
+.ace-release-room strong { display: block; font-size: .95rem; color: var(--text); }
+.ace-release-room div span { display: block; margin-top: 7px; font-size: .75rem; color: var(--text-secondary); }
+.ace-release-tag { padding: 5px 7px; border-radius: 5px; background: var(--primary-soft); color: var(--primary-text); font-size: .58rem; font-weight: 700; letter-spacing: .04em; }
+.ace-hold-dialog .ace-release-note { font-size: .75rem; }
+.ace-release-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border); }
+.ace-release-actions .btn { padding: 11px 8px; font-size: .8rem; }
+.ace-hold-dialog button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.ace-hold-toast { position: fixed; z-index: 20001; top: 24px; right: 24px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 16px; max-width: min(440px,calc(100vw - 32px)); padding: 18px 20px; border: 1px solid var(--primary-border); border-left: 3px solid var(--primary); border-radius: 12px; background: var(--surface-elevated); color: var(--text); box-shadow: var(--card-shadow); font: 500 .85rem/1.6 'Inter',sans-serif; }
+.ace-hold-toast button { flex-shrink: 0; background: transparent; border: 0; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
+@media(max-width: 400px) { .ace-hold-dialog { padding: 22px; } .ace-release-actions { grid-template-columns: 1fr; } .ace-hold-toast { right: 16px; top: 16px; } }
 /* --- Buttons --- */
 .btn {
   display: inline-flex;
@@ -2952,3 +2972,31 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   background: linear-gradient(180deg, #D97706 0%, #B45309 100%);
 }
 
+.ace-hold-card { margin: 20px auto; max-width: 1480px; padding: 18px 22px; border: 1px solid var(--primary-border); border-radius: 12px; background: var(--primary-soft); color: var(--text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+.ace-hold-card[hidden], .ace-hold-notice[hidden], .ace-staff-hold[hidden] { display: none; }
+.ace-hold-detail { margin-top: 6px; color: var(--text-secondary); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.ace-hold-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ace-hold-notice { margin: 10px 0 16px; padding: 12px 14px; border: 1px solid var(--primary-border); border-radius: 8px; color: var(--primary-text); background: var(--primary-soft); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ace-staff-hold { margin: 8px; padding: 8px; color: var(--primary-text); border: 1px solid var(--primary-border); background: var(--primary-soft); border-radius: 6px; font-size: .7rem; font-variant-numeric: tabular-nums; }
+/* Booking time picker: shares the dark/light ACE theme tokens. */
+.ace-time-field { width: 100%; }
+.ace-time-trigger { width: 100%; min-height: 42px; padding: .5rem .75rem; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font: 600 .85rem 'Inter', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ace-time-trigger:hover { border-color: var(--primary-border); }
+.ace-time-trigger:focus-visible, .ace-time-panel button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ace-time-panel[hidden] { display: none; }
+.ace-time-panel { position: fixed; z-index: 20000; box-sizing: border-box; padding: 16px; color: var(--text); background: var(--surface-elevated); border: 1px solid var(--primary-border); border-radius: 14px; box-shadow: var(--card-shadow); font-family: 'Inter', sans-serif; }
+.ace-time-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.ace-time-header span { color: var(--text-secondary); font-size: .65rem; font-weight: 700; letter-spacing: .06em; }
+.ace-time-header strong { color: var(--primary-text); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ace-time-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.ace-time-caption { margin-bottom: 6px; text-align: center; color: var(--text-secondary); font-size: .75rem; }
+.ace-time-list { position: relative; height: min(176px, 26vh); overflow-y: auto; overscroll-behavior: contain; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--primary-pressed) transparent; }
+.ace-time-option { display: block; width: 100%; min-height: 36px; margin: 2px 0; border: 1px solid transparent; border-radius: 6px; color: var(--text-secondary); background: transparent; font: 600 .88rem 'Inter', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ace-time-option:hover { background: var(--surface-hover); color: var(--text); }
+.ace-time-option[aria-pressed="true"] { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
+.ace-time-presets { margin-top: 12px; }
+.ace-time-standard { border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary-text); border-radius: 6px; padding: 6px 10px; font: 600 .72rem 'Inter', sans-serif; cursor: pointer; }
+.ace-time-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ace-time-cancel, .ace-time-apply { padding: 8px 14px; border: 1px solid var(--border); border-radius: 7px; font: 600 .78rem 'Inter', sans-serif; cursor: pointer; }
+.ace-time-cancel { background: transparent; color: var(--text-secondary); }
+.ace-time-apply { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }

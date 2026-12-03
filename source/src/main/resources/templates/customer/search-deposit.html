@@ -768,6 +768,8 @@
     }
 
     function openDepositModal(btn) {
+      window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+      return;
       var rtid = btn.getAttribute('data-rtid');
       var rtname = btn.getAttribute('data-rtname');
       var capacity = btn.getAttribute('data-capacity');

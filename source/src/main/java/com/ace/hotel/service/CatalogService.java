@@ -24,17 +24,19 @@ public class CatalogService {
     private final ServiceItemRepository serviceItemRepository;
     private final BookingRepository bookingRepository;
     private final ServiceOrderRepository serviceOrderRepository;
+    private final RoomHoldService roomHoldService;
 
     public CatalogService(RoomTypeRepository roomTypeRepository,
                           RoomRepository roomRepository,
                           ServiceItemRepository serviceItemRepository,
                           BookingRepository bookingRepository,
-                          ServiceOrderRepository serviceOrderRepository) {
+                          ServiceOrderRepository serviceOrderRepository, RoomHoldService roomHoldService) {
         this.roomTypeRepository = roomTypeRepository;
         this.roomRepository = roomRepository;
         this.serviceItemRepository = serviceItemRepository;
         this.bookingRepository = bookingRepository;
         this.serviceOrderRepository = serviceOrderRepository;
+        this.roomHoldService = roomHoldService;
     }
 
     // ==========================================
@@ -97,6 +99,7 @@ public class CatalogService {
 
     @Transactional
     public Room saveRoom(Room room, Long roomTypeId) {
+        if (room.getRoomId() != null) roomHoldService.protectRoomChange(room.getRoomId());
         if (room.getRoomNumber() == null || room.getRoomNumber().isBlank()) {
             throw new BusinessException("Số phòng không được để trống.");
         }
@@ -123,6 +126,7 @@ public class CatalogService {
 
     @Transactional
     public void toggleMaintenance(Long roomId) {
+        roomHoldService.protectRoomChange(roomId);
         Room room = getRoomById(roomId);
         if (room.getStatus() == RoomStatus.OCCUPIED) {
             throw new BusinessException(MessageConstants.MSG_16);
@@ -138,6 +142,7 @@ public class CatalogService {
 
     @Transactional
     public void deleteRoom(Long roomId) {
+        roomHoldService.protectRoomChange(roomId);
         if (bookingRepository.existsByRoom_RoomId(roomId)) {
             throw new BusinessException(MessageConstants.MSG_15);
         }

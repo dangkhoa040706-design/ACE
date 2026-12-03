@@ -27,17 +27,19 @@ public class CheckInService {
     private final CustomerRepository customerRepository;
     private final PricingService pricingService;
     private final BookingService bookingService;
+    private final RoomHoldService roomHoldService;
 
     public CheckInService(BookingRepository bookingRepository,
                            RoomRepository roomRepository,
                            CustomerRepository customerRepository,
                            PricingService pricingService,
-                           BookingService bookingService) {
+                           BookingService bookingService, RoomHoldService roomHoldService) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.customerRepository = customerRepository;
         this.pricingService = pricingService;
         this.bookingService = bookingService;
+        this.roomHoldService = roomHoldService;
     }
 
     /**
@@ -45,6 +47,7 @@ public class CheckInService {
      */
     @Transactional
     public Booking assignAndCheckIn(Long bookingId, Long roomId, Long earlyCheckinFee, String idNumber, User staff) {
+        roomHoldService.lockInventory();
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new BusinessException(String.format(MessageConstants.MSG_26, bookingId)));
 
@@ -53,6 +56,7 @@ public class CheckInService {
         }
 
         // Khóa dòng phòng chống 2 lễ tân gán trùng đồng thời (BR2)
+        roomHoldService.assertRoomFree(roomId, booking.getCheckInDate(), booking.getCheckOutDate(), -1, bookingId);
         Room room = roomRepository.findByIdForUpdate(roomId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy phòng vật lý ID: " + roomId));
 
@@ -107,6 +111,7 @@ public class CheckInService {
      */
     @Transactional
     public Booking processWalkInCheckIn(WalkInCheckInDto dto, User staff) {
+        roomHoldService.lockInventory();
         if (dto.getCheckOutDate() == null || !dto.getCheckOutDate().isAfter(LocalDate.now())) {
             throw new BusinessException(MessageConstants.MSG_20);
         }
@@ -124,6 +129,7 @@ public class CheckInService {
             throw new BusinessException(String.format(MessageConstants.MSG_28, room.getRoomNumber()));
         }
 
+        roomHoldService.assertRoomFree(room.getRoomId(), LocalDate.now(), dto.getCheckOutDate(), -1, -1);
         // Kiểm tra số lượng khách lưu trú và sức chứa tối đa của phòng
         if (dto.getGuestCount() <= 0) {
             throw new BusinessException("Số lượng khách lưu trú phải lớn hơn 0 (từ 1 người trở lên).");
@@ -223,6 +229,7 @@ public class CheckInService {
      */
     @Transactional
     public Room markRoomAsClean(Long roomId) {
+        roomHoldService.lockInventory();
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy phòng vật lý ID: " + roomId));
 

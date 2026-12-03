@@ -33,29 +33,41 @@ public class BookingService {
     private final RoomTypeRepository roomTypeRepository;
     private final CustomerRepository customerRepository;
     private final PricingService pricingService;
+    private final RoomHoldService roomHoldService;
 
     public BookingService(BookingRepository bookingRepository,
                           RoomRepository roomRepository,
                           RoomTypeRepository roomTypeRepository,
                           CustomerRepository customerRepository,
-                          PricingService pricingService) {
+                          PricingService pricingService, RoomHoldService roomHoldService) {
         this.bookingRepository = bookingRepository;
         this.roomRepository = roomRepository;
         this.roomTypeRepository = roomTypeRepository;
         this.customerRepository = customerRepository;
         this.pricingService = pricingService;
+        this.roomHoldService = roomHoldService;
     }
 
     /**
      * BR1: Tính tồn kho khả dụng cho 1 hạng phòng trong khoảng ngày [checkIn, checkOut)
      */
     public int getAvailableQuota(Long roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+        return getAvailableQuota(roomTypeId, checkIn, checkOut, currentHoldUser());
+    }
+
+    private int getAvailableQuota(Long roomTypeId, LocalDate checkIn, LocalDate checkOut, long excludedUser) {
         if (roomTypeId == null || checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)) {
             return 0;
         }
         int sellableRooms = roomRepository.countSellableRoomsByType(roomTypeId);
         int activeOverlapping = bookingRepository.countOverlappingActiveBookings(roomTypeId, checkIn, checkOut);
-        return Math.max(0, sellableRooms - activeOverlapping);
+        return Math.max(0, sellableRooms - activeOverlapping - roomHoldService.heldRooms(roomTypeId, checkIn, checkOut, excludedUser).size());
+    }
+
+    private long currentHoldUser() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) return -1;
+        return roomHoldService.userId(auth.getName());
     }
 
     /**
@@ -66,12 +78,14 @@ public class BookingService {
             return List.of();
         }
         List<Long> bookedRoomIds = bookingRepository.findBookedRoomIdsInDateRange(roomTypeId, checkIn, checkOut);
+        var heldRoomIds = roomHoldService.heldRooms(roomTypeId, checkIn, checkOut, currentHoldUser());
         boolean isSameDayCheckIn = checkIn.equals(LocalDate.now());
         return roomRepository.findAllByOrderByRoomNumberAsc().stream()
                 .filter(r -> r.getRoomType() != null && r.getRoomType().getRoomTypeId().equals(roomTypeId))
                 .filter(r -> r.getStatus() != RoomStatus.MAINTENANCE)
                 .filter(r -> !isSameDayCheckIn || r.getStatus() == RoomStatus.AVAILABLE)
                 .filter(r -> !bookedRoomIds.contains(r.getRoomId()))
+                .filter(r -> !heldRoomIds.contains(r.getRoomId()))
                 .toList();
     }
 
@@ -137,6 +151,7 @@ public class BookingService {
      */
     @Transactional
     public Booking createOnlineBookingWithDeposit(OnlineBookingRequestDto request, User currentUser) {
+        roomHoldService.lockInventory();
         if (request.getCheckInDate() == null || request.getCheckOutDate() == null ||
             !request.getCheckOutDate().isAfter(request.getCheckInDate())) {
             throw new BusinessException(MessageConstants.MSG_20);
@@ -145,12 +160,13 @@ public class BookingService {
             throw new BusinessException("Ngày nhận phòng không thể ở trong quá khứ.");
         }
 
+        roomHoldService.validateForPayment(currentUser.getUserId(), request);
         // 1. Khóa bi quan hàng RoomType trong giao dịch để ngăn chặn triệt để Race Condition / Overbooking
         RoomType roomType = roomTypeRepository.findByIdForUpdate(request.getRoomTypeId())
                 .orElseThrow(() -> new BusinessException("Không tìm thấy hạng phòng được chọn."));
 
         // 2. Kiểm tra lại Quota sau khi đã giữ khóa dòng
-        int currentQuota = getAvailableQuota(request.getRoomTypeId(), request.getCheckInDate(), request.getCheckOutDate());
+        int currentQuota = getAvailableQuota(request.getRoomTypeId(), request.getCheckInDate(), request.getCheckOutDate(), currentUser.getUserId());
         if (currentQuota < 1) {
             throw new BusinessException(MessageConstants.MSG_22);
         }
@@ -211,6 +227,7 @@ public class BookingService {
             }
         }
         if (assignedRoom != null) {
+            roomHoldService.assertRoomFree(assignedRoom.getRoomId(), request.getCheckInDate(), request.getCheckOutDate(), currentUser.getUserId(), -1);
             if (!assignedRoom.getRoomType().getRoomTypeId().equals(roomType.getRoomTypeId())) {
                 throw new BusinessException("Phòng P." + assignedRoom.getRoomNumber() + " không thuộc hạng phòng " + roomType.getName() + ".");
             }
@@ -249,7 +266,9 @@ public class BookingService {
         booking.setStatus(BookingStatus.RESERVED);
         booking.setCreatedBy(currentUser);
 
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.saveAndFlush(booking);
+        roomHoldService.release(currentUser.getUserId(), request.getHoldToken());
+        return saved;
     }
 
     /**

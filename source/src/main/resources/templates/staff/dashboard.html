@@ -858,6 +858,7 @@
             <div class="floor-rooms-grid">
               <th:block th:each="r : ${rooms}" th:if="${r.floor == floorNum}">
                 <div class="room-keycard"
+                     th:data-room-id="${r.roomId}"
                      th:attr="data-status=${r.status.name()}"
                      th:classappend="${(r.status.name() == 'DIRTY' ? 'is-dirty ' : '') +
                                      (r.status.name() == 'MAINTENANCE' ? 'is-maint ' : '') +

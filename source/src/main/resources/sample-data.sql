@@ -2,6 +2,7 @@
 -- ACE HOTEL - RESET & SEED SAMPLE DATA (WITH ROOM_ID LOCKED ON BOOKINGS)
 -- =========================================================================
 
+DELETE FROM room_holds;
 DELETE FROM invoices;
 DELETE FROM service_orders;
 DELETE FROM bookings;

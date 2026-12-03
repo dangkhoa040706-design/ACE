@@ -5,6 +5,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class OnlineBookingRequestDto {
+    private String holdToken;
+    public String getHoldToken() { return holdToken; }
+    public void setHoldToken(String holdToken) { this.holdToken = holdToken; }
 
     private Long roomTypeId;
 

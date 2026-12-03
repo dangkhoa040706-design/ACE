@@ -132,7 +132,7 @@ public class CustomerPortalController {
         }
         model.addAttribute("pageTitle", "Tìm Phòng & Đặt Cọc 30%");
 
-        if (currentUser != null && currentUser.getRole() == Role.CUSTOMER) {
+        if (currentUser != null && (currentUser.getRole() == Role.CUSTOMER || currentUser.getRole() == Role.ADMIN)) {
             return "customer/booking-portal";
         }
         return "customer/search-deposit";

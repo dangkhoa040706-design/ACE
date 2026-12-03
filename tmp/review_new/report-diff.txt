@@ -1,0 +1,28 @@
+--- 
+
++++ 
+
+@@ -5,5 +5,5 @@
+
+ KHOA CÔNG NGHỆ THÔNG TIN
+ BÁO CÁO ĐỒ ÁN CUỐI KỲ
+-MÔN PHÂN TÍCH THIẾT KẾ VÀ YÊU CẦU
++MÔN PHÂN TÍCH VÀ THIẾT KẾ YÊU CẦU
+ HỆ THỐNG QUẢN LÝ KHÁCH SẠN (ĐẶT PHÒNG, CHECK-IN/CHECK-OUT, DỊCH VỤ ĐI KÈM)
+ Người hướng dẫn: ThS. Phạm Thị Kim Điệp
+@@ -19,5 +19,5 @@
+
+ KHOA CÔNG NGHỆ THÔNG TIN
+ BÁO CÁO ĐỒ ÁN CUỐI KỲ
+-MÔN PHÂN TÍCH THIẾT KẾ VÀ YÊU CẦU
++MÔN PHÂN TÍCH VÀ THIẾT KẾ YÊU CẦU
+ HỆ THỐNG QUẢN LÝ KHÁCH SẠN (ĐẶT PHÒNG, CHECK-IN/CHECK-OUT, DỊCH VỤ ĐI KÈM)
+ Người hướng dẫn: ThS. Phạm Thị Kim Điệp
+@@ -1590,5 +1590,5 @@
+
+ Kịch bản trình diễn thực nghiệm khép kín và bộ dữ liệu nền
+ Toàn bộ mã nguồn ứng dụng được quản lý tại kho lưu trữ GitHub (https://github.com/dangkhoa040706-design/ACE) và thư mục dự án ace-hotel, tích hợp sẵn trình đóng gói Maven Wrapper (mvnw.cmd) cùng cơ sở dữ liệu nhúng H2 lưu tệp bền vững tại ./data/ace_hotel_db (yêu cầu môi trường duy nhất là Java Development Kit 21 – JDK 21).
+-• Hướng dẫn khởi chạy và kiểm thử nhanh trên môi trường Windows: Mở cửa sổ dòng lệnh PowerShell tại thư mục ace-hotel, thiết lập biến môi trường JAVA_HOME trỏ tới thư mục JDK 21 và thực thi lệnh: .\mvnw.cmd spring-boot:run. Sau khi máy chủ Tomcat khởi động thành công trên cổng mặc định 8088, truy cập ứng dụng qua trình duyệt tại địa chỉ http://localhost:8088. Trường hợp cần nạp lại toàn bộ dữ liệu mẫu từ sample-data.sql, khởi chạy kèm tham số: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--ace.seed=true". Để chạy bộ kiểm thử khói tự động JUnit 5, thực thi lệnh: .\mvnw.cmd test -Dtest=BugFixSmokeTest.
++• Hướng dẫn khởi chạy và kiểm thử nhanh trên môi trường Windows: Mở PowerShell tại thư mục source/, nơi chứa pom.xml và mvnw.cmd”. Dẫn thêm tới setup.md, thiết lập biến môi trường JAVA_HOME trỏ tới thư mục JDK 21 và thực thi lệnh: .\mvnw.cmd spring-boot:run. Sau khi máy chủ Tomcat khởi động thành công trên cổng mặc định 8088, truy cập ứng dụng qua trình duyệt tại địa chỉ http://localhost:8088. Trường hợp cần nạp lại toàn bộ dữ liệu mẫu từ sample-data.sql, khởi chạy kèm tham số: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--ace.seed=true". Để chạy bộ kiểm thử khói tự động JUnit 5, thực thi lệnh: .\mvnw.cmd test -Dtest=BugFixSmokeTest.
+ Hệ thống mặc định vận hành ở chế độ lưu trữ dữ liệu thực tế (ace.seed=false), bảo toàn toàn bộ đơn đặt phòng, dịch vụ và hóa đơn qua các lần khởi động lại. Khi cơ sở dữ liệu khởi tạo lần đầu, tệp sample-data.sql nạp sẵn bộ dữ liệu chuẩn gồm năm hạng phòng, mười hai phòng vật lý trên bốn tầng (101 đến 420), tám dịch vụ đi kèm thuộc bốn nhóm chuẩn và bốn tài khoản kiểm thử được liệt kê tại Bảng 7.1.
+ Bảng 7.1 Danh sách bốn tài khoản kiểm thử mặc định trong tệp sample-data.sql

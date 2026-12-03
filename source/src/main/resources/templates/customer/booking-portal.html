@@ -251,6 +251,8 @@
         </div>
 
         <form th:action="@{/booking/deposit}" method="post" id="formOnlineBooking">
+          <input type="hidden" id="inputHoldToken" name="holdToken">
+          <div id="roomHoldNotice" class="ace-hold-notice" role="status" aria-live="polite" hidden></div>
           <input type="hidden" id="modalRoomTypeId" name="roomTypeId">
           <input type="hidden" id="inputCheckInDate" name="checkInDate" th:value="${checkIn}">
           <input type="hidden" id="inputCheckOutDate" name="checkOutDate" th:value="${checkOut}">
@@ -361,7 +363,7 @@
                   </div>
                   <div>
                     <label for="modalCheckInTime" style="font-size: 0.74rem; font-weight: 700; color: var(--primary-text); display: block; margin-bottom: 0.25rem;">Giờ dự kiến nhận phòng</label>
-                    <input type="time" id="modalCheckInTime" name="estimatedCheckInTime" class="form-control" value="14:00" onchange="onModalTimeChanged()" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                    <input type="time" data-ace-time id="modalCheckInTime" name="estimatedCheckInTime" class="form-control" value="14:00" onchange="onModalTimeChanged()">
                   </div>
                   <div>
                     <label for="modalCheckOutInput" style="font-size: 0.74rem; font-weight: 700; color: var(--primary-text); display: block; margin-bottom: 0.25rem;">Ngày trả phòng</label>
@@ -369,7 +371,7 @@
                   </div>
                   <div>
                     <label for="modalCheckOutTime" style="font-size: 0.74rem; font-weight: 700; color: var(--primary-text); display: block; margin-bottom: 0.25rem;">Giờ dự kiến trả phòng</label>
-                    <input type="time" id="modalCheckOutTime" name="estimatedCheckOutTime" class="form-control" value="12:00" onchange="onModalTimeChanged()" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
+                    <input type="time" data-ace-time id="modalCheckOutTime" name="estimatedCheckOutTime" class="form-control" value="12:00" onchange="onModalTimeChanged()">
                   </div>
                 </div>
                 <div id="modalDateSummaryText" style="font-size: 0.8rem; color: var(--text-secondary);">
@@ -670,7 +672,7 @@
       var sel = document.getElementById('modalRoomSelect');
       var warn = document.getElementById('modalRoomAvailWarn');
       if (!sel || !roomTypeId) return;
-      fetch('/booking/api/available-rooms?roomTypeId=' + encodeURIComponent(roomTypeId) + '&checkIn=' + encodeURIComponent(checkInStr) + '&checkOut=' + encodeURIComponent(checkOutStr))
+      return fetch('/booking/api/available-rooms?roomTypeId=' + encodeURIComponent(roomTypeId) + '&checkIn=' + encodeURIComponent(checkInStr) + '&checkOut=' + encodeURIComponent(checkOutStr))
         .then(function(res) { return res.json(); })
         .then(function(data) {
           var rooms = data.rooms || [];
@@ -692,6 +694,7 @@
           rooms.forEach(function(r, idx) {
             var opt = document.createElement('option');
             opt.value = r.roomNumber;
+            opt.dataset.roomId = r.roomId;
             opt.textContent = r.label;
             if (preferredRoomLabel && preferredRoomLabel.indexOf('P.' + r.roomNumber) !== -1) {
               matchedIdx = idx;
@@ -989,13 +992,14 @@
       if (ciInput) { ciInput.min = todayStr; ciInput.value = ciVal; if (ciInput._aceDatePicker) ciInput._aceDatePicker.sync(); }
       if (coInput) { coInput.min = ciVal; coInput.value = coVal; if (coInput._aceDatePicker) coInput._aceDatePicker.sync(); }
       onModalTimeChanged();
-      loadAvailableRoomsForModal(rtid, ciVal, coVal, roomNumber);
+      var roomsLoaded = loadAvailableRoomsForModal(rtid, ciVal, coVal, roomNumber);
 
       goToStep(1);
       switchPaymentTab('VNPAY');
 
       var modal = document.getElementById('depositModal');
       modal.classList.add('active');
+      return roomsLoaded;
     }
 
     function closeDepositModal() {
